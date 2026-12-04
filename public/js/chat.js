@@ -4,6 +4,8 @@
 let last = null;
 function addMsg(m, live) {
   const box = $('#msgs');
+  /* só rola para o fim se o usuário já estava no fim (ou se a mensagem é dele) — não arranca quem está lendo o histórico */
+  const stick = !live || m.name === name || box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   const same = last && last.name === m.name && m.t - last.t < 300000;
   last = m;
   const d = document.createElement('div');
@@ -26,14 +28,14 @@ function addMsg(m, live) {
     im.className = 'mimg';
     im.alt = 'Imagem enviada por ' + m.name;
     im.loading = 'lazy'; im.decoding = 'async';
-    im.onload = () => { box.scrollTop = box.scrollHeight; };      // a altura só é conhecida depois de carregar
+    im.onload = () => { if (stick) box.scrollTop = box.scrollHeight; };      // a altura só é conhecida depois de carregar
     im.onclick = () => openLightbox(m.image);
     im.src = m.image;
     body.append(im);
   }
   d.append(same ? document.createElement('div') : avatar(m.name, 32), body);
   box.append(d);
-  box.scrollTop = box.scrollHeight;
+  if (stick) box.scrollTop = box.scrollHeight;
 }
 function clearMsgs() { $('#msgs').innerHTML = ''; last = null; }
 let unread = 0, away = 0, pane = 'canais';
@@ -44,7 +46,7 @@ function renderTabs() {
   for (const k in defs) {
     const b = $('#tb-' + k);
     b.dataset.p = k;
-    b.innerHTML = svg(defs[k][0], 22) + '<span>' + defs[k][1] + '</span>' + (k === 'chat' && unread ? '<i>' + (unread > 9 ? '9+' : unread) + '</i>' : '');
+    b.innerHTML = svg(defs[k][0], 22, pane === k ? 'fill' : '') + '<span>' + defs[k][1] + '</span>' + (k === 'chat' && unread ? '<i>' + (unread > 9 ? '9+' : unread) + '</i>' : '');
     b.setAttribute('aria-current', String(pane === k));
     b.onclick = () => setPane(k);
   }
@@ -55,12 +57,13 @@ socket.on('chat', (m) => {
   renderTyping();
   if (m.name === name) return;
   if (isMobile() && pane !== 'chat') { unread++; ui(); }
-  if (document.hidden) { away++; document.title = '(' + away + ') Nero'; }
+  if (document.hidden) { away++; document.title = '(' + away + ') NerOn'; desktop?.flash?.(); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { away = 0; document.title = 'Nero'; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { away = 0; document.title = 'NerOn'; } });
 function send() {
   const i = $('#txt');
   if (!cur || (!i.value.trim() && !stagedImage)) return;
+  if (!socket.connected) return toast('Sem conexão com o servidor. Aguarde reconectar.');
   socket.emit('chat', { text: i.value, image: stagedImage });     // texto e/ou imagem (Base64) via WebSocket
   i.value = '';
   clearAttachment();

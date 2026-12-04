@@ -10,7 +10,7 @@ function ui() {
     d.className = 'ch' + (c.id === cur ? ' on' : '');
     const row = document.createElement('div');
     row.className = 'ch-row';
-    row.innerHTML = svg('vol', 18);
+    row.innerHTML = svg('vol', 18, c.id === cur ? 'fill' : '');
     const n = document.createElement('span');
     n.textContent = c.name;
     n.className = 'crt-glitch'; n.dataset.text = c.name;
@@ -28,7 +28,7 @@ function ui() {
         const t = document.createElement('span');
         t.textContent = u.name;
         const mine = u.id === socket.id;
-        r.append(avatarBox(u.id, u.name, 22, mine ? (muted || deaf) : u.muted), t);
+        r.append(avatarBox(u.id, u.name, 22, mine ? iAmMuted() : u.muted), t);
         const p = c.id === cur && !mine ? peers.get(u.id) : null;
         if (p) {
           r.append(pingEl(u.id));
@@ -39,7 +39,7 @@ function ui() {
           label();
           s.setAttribute('aria-label', 'Volume de ' + u.name);
           s.oninput = () => { label(); setVol(u.id, s.value / 100); };
-          s.addEventListener('pointerdown', () => { dragVol = true; });
+          s.addEventListener('pointerdown', (e) => { dragVol = true; try { s.setPointerCapture(e.pointerId); } catch (er) {} });
           ['click', 'dblclick', 'keydown', 'pointerdown'].forEach((ev) => s.addEventListener(ev, (e) => e.stopPropagation()));
           r.append(s);
         }
@@ -55,7 +55,7 @@ function ui() {
 
   const ch = channels.find((c) => c.id === cur);
   const tt = $('#title');
-  tt.textContent = ch ? ch.name : 'Nero';
+  tt.textContent = ch ? ch.name : 'NerOn';
   tt.classList.toggle('crt-glitch', !!ch);
   if (ch) tt.dataset.text = ch.name; else delete tt.dataset.text;
   $('#sub').textContent = ch ? ch.members.length + (ch.members.length === 1 ? ' pessoa na call' : ' pessoas na call') : 'Escolha um canal de voz para entrar';
@@ -73,19 +73,19 @@ function ui() {
   sm.append(sd, stx);
   info.append(b, sm);
   const chev = document.createElement('span'); chev.className = 'me-chev'; chev.innerHTML = svg('chev', 16);
-  me.append(avatarBox(String(socket.id), name, 36, !!cur && (muted || deaf)), info, chev);
+  me.append(avatarBox(String(socket.id), name, 36, !!cur && iAmMuted()), info, chev);
 
   $('#bar').hidden = !cur;
-  const mm = muted || deaf;
-  $('#mic').innerHTML = svg(mm ? 'micOff' : 'mic');
+  const mm = iAmMuted();
+  $('#mic').innerHTML = svg(mm ? 'micOff' : 'mic', 20, mm ? 'fill' : '');
   $('#mic').title = mm ? 'Ativar microfone' : 'Mutar microfone';
   $('#mic').classList.toggle('off', mm);
-  $('#deaf').innerHTML = svg(deaf ? 'headOff' : 'head');
+  $('#deaf').innerHTML = svg(deaf ? 'headOff' : 'head', 20, deaf ? 'fill' : '');
   $('#deaf').title = deaf ? 'Ativar áudio' : 'Mutar áudio';
   $('#deaf').classList.toggle('off', deaf);
-  $('#share').innerHTML = svg('screen') + '<span>' + (screenStream ? 'Parar transmissão' : 'Compartilhar tela') + '</span>';
+  $('#share').innerHTML = svg('screen', 20, screenStream ? 'fill' : '') + '<span>' + (screenStream ? 'Parar transmissão' : 'Compartilhar tela') + '</span>';
   $('#share').classList.toggle('live', !!screenStream);
-  $('#leave').innerHTML = svg('phoneOff') + '<span>Sair</span>';
+  $('#leave').innerHTML = svg('phoneOff', 20, 'fill') + '<span>Sair</span>';
   if (typeof renderQuality === 'function') renderQuality();
   $('#txt').disabled = !cur;
   $('#send').disabled = !cur;
@@ -104,5 +104,15 @@ function ui() {
   flow.setActive(!cur);
   renderPeople();
 }
-socket.on('channels', (l) => { channels = l; ui(); });
-$('#newch').onclick = () => { const n = prompt('Nome do canal:'); if (n) socket.emit('create', n); };
+socket.on('channels', (l) => {
+  channels = Array.isArray(l) ? l : [];
+  /* o canal em que eu estava sumiu (servidor reiniciou): sai localmente em vez de ficar numa call fantasma */
+  if (cur && !channels.some((c) => c.id === cur)) leave();
+  ui();
+  tryRejoin();
+});
+/* prompt() não existe no Electron: usa a caixa própria (modal.js) */
+$('#newch').onclick = async () => {
+  const n = await askText({ title: 'Novo canal de voz', placeholder: 'Nome do canal', maxLength: 24, okText: 'Criar' });
+  if (n) emitNow('create', n);
+};

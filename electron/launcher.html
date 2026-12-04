@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NerOn</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <img src="assets/icon.svg" alt="" width="64" height="64">
+    <div>
+      <h1>NerOn</h1>
+      <p>Voz, tela e chat com a sua turma.</p>
+    </div>
+  </header>
+
+  <section class="field">
+    <label for="name">Seu nome</label>
+    <input id="name" maxlength="20" placeholder="Como os outros vão te ver" autocomplete="off">
+  </section>
+
+  <div class="cards">
+    <!-- Modo Host -->
+    <section class="card" id="host-card" data-mode="host">
+      <div class="card-head">
+        <span class="tag">Host</span>
+        <h2>Hospedar neste PC</h2>
+      </div>
+      <p class="hint">Liga o servidor aqui dentro (porta <b id="port">3000</b>). O seu túnel do Cloudflare apontando para <code>localhost:<span id="port2">3000</span></code> continua funcionando igual.</p>
+
+      <div class="status" id="srv-status"><i></i><span>Servidor desligado</span></div>
+      <p class="error" id="srv-error" hidden></p>
+
+      <div class="actions">
+        <button class="btn primary" id="srv-start">Ligar Servidor neste PC</button>
+        <button class="btn" id="srv-open" hidden>Entrar na sala</button>
+        <button class="btn ghost" id="srv-stop" hidden>Desligar</button>
+        <button class="btn" id="srv-join-existing" hidden>Entrar no servidor já aberto</button>
+      </div>
+      <label class="check"><input type="checkbox" id="auto-host"> <span>Ligar o servidor sozinho ao abrir o NerOn</span></label>
+    </section>
+
+    <!-- Modo Cliente -->
+    <section class="card" id="client-card" data-mode="client">
+      <div class="card-head">
+        <span class="tag">Cliente</span>
+        <h2>Entrar no servidor de um amigo</h2>
+      </div>
+      <p class="hint">Cole o link do servidor (ex.: <code>https://algo.trycloudflare.com</code>). Ele fica salvo para a próxima vez.</p>
+
+      <form id="client-form" class="url-row">
+        <input id="url" type="text" inputmode="url" placeholder="https://meu-link.trycloudflare.com" autocomplete="off" spellcheck="false">
+        <button class="btn primary" id="connect" type="submit">Conectar</button>
+      </form>
+
+      <div class="waiting" id="waiting" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="wait-text">
+          <b>Aguardando o servidor ficar online…</b>
+          <small id="wait-detail">Tentando de novo a cada poucos segundos. Você entra sozinho assim que ele ligar.</small>
+        </div>
+        <button class="btn ghost small" id="cancel-wait" type="button">Cancelar</button>
+      </div>
+      <p class="error" id="client-error" hidden></p>
+    </section>
+  </div>
+
+  <footer class="foot"><span id="ver"></span></footer>
+</main>
+<script src="launcher.js"></script>
+</body>
+</html>

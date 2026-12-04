@@ -1,0 +1,242 @@
+/* arquivo: css/v22.css — NerOn 2.2: preto, laranja queimado e branco, com vidro fosco.
+   Camada de tema carregada depois dos estilos antigos (e antes do reduced-motion.css).
+   Não renomeia nenhum id nem classe: só muda a aparência. Para voltar ao visual antigo, basta remover o <link> deste arquivo.
+   Exceções funcionais (não decorativas): verde de "online" e vermelho de "sair/mutado". */
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/dm-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/dm-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/dm-sans-latin-700-normal.woff2) format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  /* fundo e luz ambiente: neutro no alto, laranja vindo de baixo */
+  --backdrop:
+    radial-gradient(46% 52% at 8% 8%, #262626 0%, transparent 70%),
+    radial-gradient(38% 46% at 96% 14%, #1E1E1E 0%, transparent 72%),
+    radial-gradient(42% 44% at 62% 106%, rgba(217, 119, 54, .16) 0%, transparent 70%),
+    radial-gradient(26% 30% at 20% 96%, rgba(185, 97, 42, .10) 0%, transparent 70%),
+    #090909;
+  --panel-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --surface-side:  rgba(30, 30, 30, .62);
+  --surface-chat:  rgba(24, 24, 24, .66);
+  --surface-stage: rgba(0, 0, 0, .45);
+  --panel-sheen:   linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, 0) 22%);
+  --specular:      inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -1px 0 rgba(217, 119, 54, .14);
+  --highlight:     inset 0 1px 0 rgba(255, 255, 255, .16);
+  --edge:          rgba(255, 255, 255, .10);
+  --edge-strong:   rgba(255, 255, 255, .18);
+  --line-soft:     rgba(255, 255, 255, .08);
+  --blur-panel: blur(34px) saturate(140%);
+  --blur-dock:  blur(28px) saturate(150%);
+
+  --live-bg:    linear-gradient(180deg, rgba(236, 236, 236, .13) 0%, rgba(236, 236, 236, .07) 100%);
+  --live-edge:  rgba(255, 255, 255, .12);
+  --chan-idle:  rgba(0, 0, 0, .22);
+  --chan-hover: rgba(255, 255, 255, .06);
+  --tile-glass: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .06) 100%);
+  --white-soft: #F4F4F4;
+  --ink-on-white: #0E0E0E;
+
+  --ctl-bg: #1F1F1F; --ctl-hover: #2B2B2B;
+  --ctl-danger-bg: #4A1418; --ctl-danger-hover: #5A1A1F; --ctl-danger-ink: #FFB3B8;
+  --leave-bg: #C8384A; --leave-hover: #D4475A; --leave-ink: #FFF8F2;
+
+  --ink-1: #FAF8F6;
+  --ink-2: rgba(255, 255, 255, .80);
+  --ink-3: rgba(255, 255, 255, .66);
+
+  --accent-fill-hover: #E48A4E;
+  --accent-deep: #B9612A;
+  --glow-accent-sm: 0 0 12px rgba(217, 119, 54, .24);
+
+  --glass-menu: rgba(14, 14, 14, .95);
+  --radius-panel: 22px;
+
+  /* nomes antigos apontando para a paleta nova (o resto dos CSS e o JS continuam funcionando) */
+  --bg: #090909; --s1: #090909; --s2: #181818; --s3: #292929;
+  --ring: rgba(255, 255, 255, .08);
+  --glass: rgba(18, 18, 18, .92); --glass-edge: rgba(255, 255, 255, .10); --glass-hover: rgba(255, 255, 255, .08);
+  --text: #FAF8F6; --dim: rgba(255, 255, 255, .66);
+  --accent: #D97736; --accent-soft: #E8955E; --accent-ink: #0E0500; --white: #F4F4F4;
+  --danger: #C8384A; --ok: #5BD49A;
+  --r: 16px;
+  --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-dot: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html, body { overflow-x: clip; }
+body { padding: 12px; gap: 12px; grid-template-columns: 272px minmax(0, 1fr) 340px; background: var(--backdrop); background-attachment: fixed;
+  font: 14.5px/1.5 var(--font-ui); font-variant-numeric: tabular-nums; scrollbar-color: #333 transparent; }
+* { scrollbar-color: #333 transparent; }
+:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.av { color: var(--ink-1); }
+
+/* ---------- painéis de vidro ---------- */
+aside, main, #chat { position: relative; isolation: isolate; border-radius: var(--radius-panel); min-height: 0; }
+aside { background: var(--panel-frost), var(--panel-sheen), var(--surface-side); box-shadow: var(--specular), 0 18px 44px rgba(0, 0, 0, .45);
+  backdrop-filter: var(--blur-panel); -webkit-backdrop-filter: var(--blur-panel); padding: 18px 12px 12px; gap: 16px; }
+main { background: var(--surface-stage); box-shadow: inset 0 0 0 1px var(--line-soft), inset 0 1px 0 rgba(255, 255, 255, .06); overflow: hidden; }
+main::before { background-image: radial-gradient(60% 50% at 50% 100%, rgba(217, 119, 54, .07) 0%, transparent 70%); background-size: auto; -webkit-mask-image: none; mask-image: none; }
+#chat { background: var(--panel-frost), var(--panel-sheen), var(--surface-chat); box-shadow: var(--specular), 0 18px 44px rgba(0, 0, 0, .45);
+  backdrop-filter: var(--blur-panel); -webkit-backdrop-filter: var(--blur-panel); overflow: visible; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  aside { background: #1A1A1A; } #chat { background: #151515; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  aside { background: #1A1A1A; } #chat { background: #151515; } main { background: #050505; }
+}
+
+/* ---------- marca: ladrilho branco ---------- */
+.brand { font-size: 19px; font-weight: 700; letter-spacing: -.01em; gap: 10px; }
+.logo { background: var(--white-soft); color: var(--ink-on-white); border-radius: 10px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+
+/* ---------- rótulos de seção: sem caixa alta ---------- */
+.sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.icon-btn { color: var(--ink-2); border-radius: 10px; }
+
+/* ---------- canais: inativo escuro, hover clareia, selecionado em vidro cinza-esbranquiçado (sem laranja) ---------- */
+#channels { gap: 6px; margin-top: -6px; }
+.ch { background: var(--chan-idle); border-radius: 14px; padding: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04); }
+.ch.on { background: var(--live-bg); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), inset 0 0 0 1px var(--live-edge), 0 6px 18px rgba(0, 0, 0, .28); }
+.ch-row { color: var(--ink-2); padding: 6px 8px; }
+.ch.on .ch-row { color: var(--ink-1); }
+.ch-row > svg { padding: 5px; box-sizing: content-box; border-radius: 9px; color: var(--ink-2); }
+.ch.on .ch-row > svg { color: #FAF8F6; background: var(--panel-frost), var(--tile-glass); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .22), 0 4px 10px rgba(0, 0, 0, .25); }
+.dot { width: 7px; height: 7px; background: var(--ok); box-shadow: none; }   /* "você está aqui" = sinal ligado, não decoração */
+.ch-row .crt-glitch { font-family: var(--font-ui); font-size: 15px; font-weight: 600; }
+.mem { margin: 2px 0 6px 40px; }
+.mem .u { color: var(--ink-2); }
+
+/* ---------- card do usuário ---------- */
+.me { border-radius: 16px; background: rgba(0, 0, 0, .40); box-shadow: inset 0 0 0 1px var(--line-soft), var(--highlight); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.me.dd-open { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px var(--edge-strong), var(--highlight); }
+.me small { color: var(--ink-2); }
+.me-chev { color: var(--ink-2); }
+.me .avw .mi { box-shadow: 0 0 0 2px #151515; }
+
+/* ---------- lista Online ---------- */
+.pi b { font-weight: 600; }
+.ps { color: var(--ink-3); }
+
+/* ---------- palco ---------- */
+.top { height: 68px; padding: 0 22px; }
+.top strong { font-family: var(--font-ui); font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.top span { color: var(--ink-3); font-size: 13px; }
+/* o título do canal mantém o glitch como assinatura, mas sem as scanlines (fica limpo na fonte nova) */
+.top strong.crt-glitch { -webkit-mask-image: none; mask-image: none; text-shadow: none; font-family: var(--font-ui); font-weight: 700; letter-spacing: -.01em; padding: 0; }
+.top strong.crt-glitch::after { display: none; }
+#stage { padding: 8px 20px 20px; }
+.tile { background: #050505; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(217, 119, 54, .45), 0 0 40px rgba(217, 119, 54, .10), 0 14px 34px rgba(0, 0, 0, .5); }
+.tile span { background: rgba(0, 0, 0, .62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-1); }
+/* tela cheia: ladrilho branco */
+.fs { background: var(--white-soft); color: var(--ink-on-white); border-radius: 10px; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* estado vazio: ladrilho branco com ícone escuro */
+#empty .ring { background: var(--white-soft); color: var(--ink-on-white); border-radius: 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+#empty h2 { font-family: var(--font-ui); font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+#empty p { color: var(--ink-3); }
+#empty h2, #empty p, #empty .ring { text-shadow: none; }
+
+/* ---------- barra de controles (dock de vidro) ---------- */
+#bar { padding: 6px 16px 18px; }
+.pill { gap: 8px; padding: 8px; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, 0) 45%), rgba(8, 8, 8, .60);
+  backdrop-filter: var(--blur-dock); -webkit-backdrop-filter: var(--blur-dock); box-shadow: var(--specular), 0 18px 44px rgba(0, 0, 0, .55); }
+.cb { height: 46px; min-width: 46px; border-radius: 14px; background: var(--ctl-bg); color: var(--ink-1); font-weight: 600; box-shadow: var(--highlight); }
+.cb.off { background: var(--ctl-danger-bg); color: var(--ctl-danger-ink); }
+.cb.live { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), var(--glow-accent-sm); }
+.cb.leave { background: var(--leave-bg); color: var(--leave-ink); }
+#q .dd-chev { color: var(--ink-2); }
+
+/* ---------- chat (posição B: a mascote senta em cima do painel) ---------- */
+#chat { margin-top: 72px; }
+#chat > .top { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; height: 64px; border-bottom: 1px solid var(--line-soft); }
+#chat > .top::before { content: ""; width: 30px; height: 30px; flex: none; border-radius: 9px; box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+  background: var(--white-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%230E0E0E'%3E%3Cpath d='M232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+#chat > .top strong { font-family: var(--font-ui); font-size: 17px; font-weight: 700; letter-spacing: 0; }
+#chat > .top span { font-size: 13px; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#msgs:empty::before { color: var(--ink-3); }
+.m { border-radius: 14px; }
+.m time { color: var(--ink-3); }
+.m .mt { color: var(--ink-2); }
+.m .mimg { border-radius: 14px; background: #121212; }
+#composer-wrap { margin: 8px 12px 12px; }
+#composer { border-radius: 18px; background: rgba(0, 0, 0, .50); box-shadow: inset 0 0 0 1px var(--edge); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 6px; }
+#composer:focus-within { background: rgba(0, 0, 0, .58); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+#txt::placeholder { color: rgba(255, 255, 255, .60); }
+.send { border-radius: 12px; background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28); }
+.send:disabled { background: #2A2A2A; color: rgba(255, 255, 255, .38); box-shadow: none; cursor: not-allowed; }
+.tool { border-radius: 12px; color: var(--ink-2); }
+.tool:disabled { opacity: .4; cursor: not-allowed; }
+#typing { color: var(--ink-3); }
+#attach-preview { border-radius: 16px; background: rgba(0, 0, 0, .40); }
+#emoji-pop { background: var(--glass-menu); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--edge), 0 24px 60px -8px rgba(0, 0, 0, .7); }
+#toast { background: rgba(14, 14, 14, .95); color: var(--ink-1); }
+
+/* ---------- voz: o anel de fala é laranja em todo lugar (sidebar, card e sofá) ---------- */
+.avw.speaking .av { box-shadow: 0 0 0 2px var(--accent), 0 0 12px 3px rgba(217, 119, 54, .45); }
+.lounge-seat .avw.speaking .av { box-shadow: 0 0 0 .8cqw var(--accent), 0 0 4cqw 1.2cqw rgba(217, 119, 54, .45); }
+.avw .mi { background: var(--leave-bg); color: var(--leave-ink); box-shadow: 0 0 0 2px #121212; }
+.vol { background: linear-gradient(to right, var(--accent) var(--v, 100%), rgba(255, 255, 255, .14) var(--v, 100%)); }
+.vol::-webkit-slider-thumb { background: var(--white-soft); }
+.vol::-moz-range-thumb { background: var(--white-soft); }
+.ping { color: var(--ink-3); }
+.ping.mid { color: #E8B04A; } .ping.mid i:nth-child(-n+2) { background: #E8B04A; }
+.lounge-name { background: rgba(10, 10, 10, .92); color: var(--ink-1); }
+.lounge-hint { color: var(--ink-3); }
+
+/* ---------- menus ---------- */
+.dd-menu { background: var(--glass-menu); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--edge), 0 24px 60px -8px rgba(0, 0, 0, .7), 0 8px 20px rgba(0, 0, 0, .35); }
+.dd-menu li { color: var(--ink-2); border-radius: 10px; }
+.dd-menu li.active, .dd-menu li:hover { background: rgba(255, 255, 255, .08); color: var(--ink-1); }
+.dd-check { color: var(--accent); }
+
+/* ---------- caixas (nome, código, novo canal) ---------- */
+.modal-box { background: var(--glass-menu); border-radius: 20px; }
+.modal-box h3 { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0; }
+.modal-box input { background: rgba(0, 0, 0, .50); box-shadow: inset 0 0 0 1px var(--edge); }
+.modal-btn { border-radius: 12px; }
+#netbar { background: rgba(14, 14, 14, .95); }
+
+/* ---------- hover (só com mouse) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { background: rgba(255, 255, 255, .08); color: var(--ink-1); }
+  .ch:not(.on):hover { background: var(--chan-hover); }
+  .ch:not(.on):hover .ch-row { color: var(--ink-1); }
+  .cb:hover { background: var(--ctl-hover); }
+  .cb.off:hover { background: var(--ctl-danger-hover); }
+  .cb.live:hover { background: var(--accent-fill-hover); }
+  .cb.leave:hover { background: var(--leave-hover); }
+  .send:not(:disabled):hover { background: var(--accent-fill-hover); }
+  .me:not(.dd-open):hover { background: rgba(255, 255, 255, .06); }
+  .m:hover { background: rgba(255, 255, 255, .035); }
+  .tool:not(:disabled):hover { background: rgba(255, 255, 255, .08); color: var(--ink-1); }
+  .fs:hover { background: #FFFFFF; }
+}
+.cb:active, .send:active, .icon-btn:active { transform: scale(.97); }
+
+/* ---------- mascote de cristal: posição B (96 px, sentada no painel do chat) ---------- */
+#bunny { position: fixed; z-index: 5; width: auto; height: auto; top: calc(12px + 72px + 2px); right: calc(12px + 40px); transform: translateY(-100%); --mascot-w: 96px; pointer-events: none; }
+#bunny.m2 { width: var(--mascot-w); height: auto; }
+#bunny > img.m2-fallback { width: 96px; height: auto; display: block; }
+
+/* ---------- telas médias: o chat encolhe ---------- */
+@media (max-width: 1180px) and (min-width: 901px) {
+  body { grid-template-columns: 248px minmax(0, 1fr) 300px; }
+}
+
+/* ---------- celular: um painel por vez (abas), sem margens de vidro gastando espaço ---------- */
+@media (max-width: 900px) {
+  body { padding: 8px 8px 0; gap: 8px; grid-template-columns: 1fr; }
+  #chat { margin-top: 0; }
+  #chat > .top { padding-right: 84px; }
+  .top { padding-right: 84px; }
+  #bunny { top: 14px; right: 18px; transform: none; --mascot-w: 64px; }
+  #bunny > img.m2-fallback { width: 64px; }
+  .tabs { margin: 0 -8px; background: rgba(12, 12, 12, .85); box-shadow: inset 0 1px 0 var(--line-soft); }
+  .tabs button { color: var(--ink-3); }
+  .tabs button[aria-current="true"] { color: var(--ink-1); }
+  .tabs button[aria-current="true"] svg { color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb:active, .send:active, .icon-btn:active { transform: none; }
+}

@@ -1,0 +1,73 @@
+/* Hallmark · checked: 2026-11-28 · genre: atmospheric · shape: mascote em camadas · scope: app
+ * critique: vida vem de partes independentes em ciclos descasados; luz vem de camadas do próprio vidro, não de filtro
+ * waive 29b · halo branco sem deslocamento ao redor da mascote (luz do cristal, pedido do dono) */
+
+:root {
+  --m2-ratio: 593 / 453;
+  --m2-ease-out: cubic-bezier(.23, 1, .32, 1);
+  --m2-ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  /* pivôs medidos no rig (fração do quadro 593 × 453) */
+  --m2-o-torso: 50.59% 100%;
+  --m2-o-head: 43.84% 86.09%;
+  --m2-o-ear-c: 54.30% 30.91%;
+  --m2-o-ear-p: 43.00% 45.25%;
+  --m2-o-eye-l: 27.24% 69.41%;
+  --m2-o-eye-r: 51.75% 73.84%;
+  --m2-o-paw-c: 52.28% 100%;
+  --m2-halo: radial-gradient(closest-side, rgba(255, 255, 255, .12), rgba(220, 220, 220, .04) 60%, transparent 100%);
+  --m2-contact: radial-gradient(closest-side, rgba(255, 255, 255, .42), rgba(200, 200, 200, .10) 60%, transparent 100%);
+  --m2-glint: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 62%, transparent 100%);
+}
+
+/* tamanho, halo e luz de contato (estáticos ou só opacidade) */
+.m2 { position: relative; width: var(--mascot-w, 150px); aspect-ratio: var(--m2-ratio); pointer-events: none; isolation: isolate; }
+.m2::before { content: ""; position: absolute; inset: -16% -12% -6% -10%; background: var(--m2-halo); z-index: 0; animation: m2-halo 11s ease-in-out infinite alternate; }
+.m2::after { content: ""; position: absolute; left: 4%; right: 6%; bottom: -3px; height: 8px; background: var(--m2-contact); z-index: 0; }
+.m2 > img.m2-fallback { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; }
+
+/* rig: cada parte tem um invólucro de ESTADO (WAAPI) e um de REPOUSO (CSS), para não brigarem */
+.m2-rig, .m2-rig .p, .m2-rig img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.m2-rig { z-index: 1; }
+.m2-rig img { display: block; object-fit: contain; pointer-events: none; }
+.m2-torso-s, .m2-torso { transform-origin: var(--m2-o-torso); }
+.m2-head-s, .m2-head { transform-origin: var(--m2-o-head); }
+.m2-ear-c-s, .m2-ear-c { transform-origin: var(--m2-o-ear-c); }
+.m2-ear-p-s, .m2-ear-p { transform-origin: var(--m2-o-ear-p); }
+.m2-eye-l { transform-origin: var(--m2-o-eye-l); }
+.m2-eye-r { transform-origin: var(--m2-o-eye-r); }
+.m2-paw-c { transform-origin: var(--m2-o-paw-c); }
+.m2-glow { opacity: 0; }                       /* bordas acesas: só nos estados */
+.m2-core { opacity: .3; }
+.m2-glint { -webkit-mask: var(--m2-head-mask) center / 100% 100% no-repeat; mask: var(--m2-head-mask) center / 100% 100% no-repeat; overflow: hidden; }
+.m2-glint i { position: absolute; inset: -10% -60%; background: var(--m2-glint); transform: translateX(-70%); }
+.m2.live .m2-glint i { opacity: 0; }   /* o reflexo só existe no rig montado pelo script; sem script a imagem única aparece */
+
+/* ---------- repouso: períodos descasados, só transform e opacidade ---------- */
+.m2.live .m2-torso { animation: m2-breath 4.6s ease-in-out infinite; }
+.m2.live .m2-head { animation: m2-head 17s ease-in-out infinite; }
+.m2.live .m2-ear-c { animation: m2-ear-c 11s ease-in-out infinite; }
+.m2.live .m2-ear-p { animation: m2-ear-p 13s ease-in-out infinite; }
+.m2.live .m2-core.c1 { animation: m2-core 7.3s ease-in-out infinite alternate; }
+.m2.live .m2-core.c2 { animation: m2-core 9.1s ease-in-out -3s infinite alternate; }
+.m2.live .m2-dots.a { animation: m2-twinkle 5.3s ease-in-out infinite; }
+.m2.live .m2-dots.b { animation: m2-twinkle 6.7s ease-in-out -2.4s infinite; }
+.m2.live .m2-glint i { animation: m2-glint 19s var(--m2-ease-in-out) 4s infinite; }
+
+@keyframes m2-breath { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(.997, 1.012); } }
+@keyframes m2-head { 0%, 100% { transform: rotate(0deg); } 18% { transform: rotate(-.9deg); } 38% { transform: rotate(-.9deg); } 57% { transform: rotate(.6deg); } 74% { transform: rotate(.35deg); } }
+@keyframes m2-ear-c { 0%, 100% { transform: rotate(0deg); } 28% { transform: rotate(-1.2deg); } 36% { transform: rotate(-1.2deg); } 63% { transform: rotate(.8deg); } }
+@keyframes m2-ear-p { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(1deg); } 70% { transform: rotate(-.6deg); } 82% { transform: rotate(-.6deg); } 83.5% { transform: rotate(-3deg); } 85% { transform: rotate(-.3deg); } 86.5% { transform: rotate(-1.6deg); } 89% { transform: rotate(-.6deg); } }
+@keyframes m2-core { from { opacity: .22; } to { opacity: .48; } }
+@keyframes m2-twinkle { 0%, 100% { opacity: .25; } 30% { opacity: .9; } 60% { opacity: .35; } }
+@keyframes m2-glint { 0% { transform: translateX(-70%); opacity: 0; } 1% { opacity: 1; } 7% { transform: translateX(70%); opacity: 1; } 8%, 100% { transform: translateX(70%); opacity: 0; } }
+@keyframes m2-halo { from { opacity: .7; } to { opacity: 1; } }
+
+/* sono: respiração mais lenta assume no invólucro de estado; a de repouso pausa */
+.m2.is-sleepy .m2-torso, .m2.is-sleepy .m2-head, .m2.is-sleepy .m2-ear-c, .m2.is-sleepy .m2-ear-p, .m2.is-sleepy .m2-glint i { animation-play-state: paused; }
+/* aba oculta: tudo pausa */
+.m2.is-paused *, .m2.is-paused::before { animation-play-state: paused !important; }
+
+/* movimento reduzido: nada se move; luz e opacidade continuam comunicando os estados (feito no JS) */
+@media (prefers-reduced-motion: reduce) {
+  .m2.live .m2-torso, .m2.live .m2-head, .m2.live .m2-ear-c, .m2.live .m2-ear-p, .m2.live .m2-glint i { animation: none; }
+}

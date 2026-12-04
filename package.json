@@ -1,12 +1,78 @@
 {
-  "name": "Nero",
-  "version": "1.0.0",
+  "name": "neron",
+  "productName": "NerOn",
+  "version": "2.2.0",
+  "description": "NerOn 2.2 — voz, compartilhamento de tela e chat em tempo real (WebRTC + Socket.IO), visual novo preto/laranja/branco e mascote de cristal. App desktop com servidor embutido.",
+  "author": "NerOn",
   "private": true,
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js",
+    "build": "electron-builder --win --x64",
+    "build:portable": "electron-builder --win portable --x64",
+    "build:installer": "electron-builder --win nsis --x64"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "express": "^4.19.2",
-    "socket.io": "^4.7.5"
+    "application-loopback": "^1.2.7",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.neron.desktop",
+    "productName": "NerOn",
+    "copyright": "NerOn",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "public/**/*",
+      "server.js",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "public/**/*",
+      "node_modules/application-loopback/bin/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "NerOn-Portable-${version}.exe"
+    },
+    "nsis": {
+      "artifactName": "NerOn-Setup-${version}.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NerOn"
+    },
+    "publish": null
   }
 }

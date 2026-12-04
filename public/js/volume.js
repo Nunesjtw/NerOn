@@ -12,4 +12,7 @@ function setVol(id, v) {
   try { localStorage.setItem('vol:' + p.name, v); } catch (e) {}
 }
 let dragVol = false, pendingUi = false;   // não redesenha a lista enquanto o slider está sendo arrastado
-window.addEventListener('pointerup', () => { if (dragVol) { dragVol = false; if (pendingUi) { pendingUi = false; ui(); } } });
+/* antes só o pointerup liberava: soltar o mouse fora da janela deixava dragVol preso em true e a interface congelava */
+const endDrag = () => { if (dragVol) { dragVol = false; if (pendingUi) { pendingUi = false; ui(); } } };
+['pointerup', 'pointercancel', 'blur'].forEach((ev) => window.addEventListener(ev, endDrag));
+document.addEventListener('visibilitychange', endDrag);

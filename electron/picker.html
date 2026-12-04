@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+<title>Compartilhar tela — NerOn</title>
+<link rel="stylesheet" href="picker.css">
+</head>
+<body>
+  <header>
+    <h1>O que você quer compartilhar?</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="screen" aria-selected="true">Telas inteiras</button>
+      <button role="tab" data-t="window" aria-selected="false">Janelas</button>
+    </div>
+  </header>
+  <div id="grid" role="listbox" aria-label="Fontes disponíveis"></div>
+  <footer>
+    <label class="audio" id="audio-wrap" hidden>
+      <span>Som</span>
+      <select id="audio"></select>
+      <small id="audio-tip"></small>
+    </label>
+    <div class="btns">
+      <button class="btn ghost" id="cancel">Cancelar</button>
+      <button class="btn primary" id="go" disabled>Compartilhar</button>
+    </div>
+  </footer>
+  <script src="picker.js"></script>
+</body>
+</html>

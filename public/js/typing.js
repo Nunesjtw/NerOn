@@ -27,13 +27,13 @@ socket.on('typing', ({ id, name: nm, on }) => {
 });
 function stopTyping() {
   clearTimeout(typingT);
-  if (typingOn) { typingOn = false; socket.emit('typing', false); }
+  if (typingOn) { typingOn = false; emitNow('typing', false); }
 }
 $('#txt').addEventListener('input', () => {
   if (!cur) return;
   if (!$('#txt').value.trim()) return stopTyping();
   const now = Date.now();
-  if (!typingOn || now - typingSentAt > 3000) { typingOn = true; typingSentAt = now; socket.emit('typing', true); }
+  if (!typingOn || now - typingSentAt > 3000) { typingOn = true; typingSentAt = now; emitNow('typing', true); }
   clearTimeout(typingT);
   typingT = setTimeout(stopTyping, 2500);      // parou de teclar por 2,5s: some o "digitando"
 });

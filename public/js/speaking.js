@@ -12,7 +12,7 @@ function avatarBox(uid, nm, size, isMuted) {
     const s = Math.max(13, Math.round(size * 0.46));
     m.className = 'mi'; m.title = 'Microfone desativado';
     m.style.cssText = 'width:' + s + 'px;height:' + s + 'px';
-    m.innerHTML = svg('micOff', s);
+    m.innerHTML = svg('micOff', s, 'fill');
     w.append(m);
   }
   return w;

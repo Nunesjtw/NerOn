@@ -10,7 +10,7 @@ socket.on('connect', () => socket.emit('status', myStatus));    // reenvia ao re
 function setMyStatus(s) {
   myStatus = s;
   try { localStorage.setItem('status', s); } catch (e) {}
-  socket.emit('status', s);
+  emitNow('status', s);
   ui();
 }
 /* popup de status: abre ao clicar no card do usuário (#me) */

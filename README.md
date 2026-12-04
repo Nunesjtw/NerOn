@@ -1,6 +1,6 @@
 <div align="center">
 
-# Nero
+# NerOn
 
 **Chamadas de voz, compartilhamento de tela e chat em tempo real — direto no navegador.**
 
@@ -81,12 +81,30 @@ cd <pasta-do-projeto>
 npm install
 
 # 3. inicie o servidor
-npm start
+npm run server
 ```
 
 Abra **http://localhost:3000**, escolha um nome e entre em um canal de voz.
 
 > **Importante:** os navegadores só liberam microfone e compartilhamento de tela em `localhost` ou em páginas servidas por **HTTPS**. Para usar o Nero com outras pessoas, publique-o atrás de um certificado válido (por exemplo, com um proxy reverso como Caddy ou Nginx).
+
+## App desktop (Windows `.exe`)
+
+O NerOn também roda como aplicativo nativo (Electron). O **mesmo `.exe`** serve para o host e para os amigos:
+
+- **Modo Host** — botão *Ligar Servidor neste PC*: sobe o Express + Socket.IO dentro do próprio app na porta `3000` e já entra na sala. O `cloudflared` apontando para `http://localhost:3000` continua funcionando igual.
+- **Modo Cliente** — cole o link do túnel (fica salvo). Se o servidor ainda não estiver no ar, o app mostra *"Aguardando o servidor ficar online…"* e entra sozinho quando ele ligar.
+- Fechar a janela manda o NerOn para a **bandeja do sistema** (a call continua). Para sair: bandeja → *Sair do NerOn*.
+- Microfone liberado automaticamente; compartilhamento de tela com seletor próprio (tela inteira ou janela) e opção de áudio do PC.
+
+Para deixar o link já preenchido para os amigos, edite `DEFAULT_SERVER_URL` em `electron/config.js` antes do build.
+
+```bash
+npm install          # instala dependências (inclui Electron e electron-builder)
+npm start            # abre o app desktop em modo desenvolvimento
+npm run server       # só o servidor, sem Electron (como era antes)
+npm run build        # gera dist/NerOn-Portable-<versão>.exe e dist/NerOn-Setup-<versão>.exe
+```
 
 ### Variáveis de ambiente
 
@@ -101,12 +119,12 @@ Abra **http://localhost:3000**, escolha um nome e entre em um canal de voz.
 Exemplo:
 
 ```bash
-ACCESS_CODE=segredo PORT=8080 npm start
+ACCESS_CODE=segredo PORT=8080 npm run server
 ```
 
 #### Sobre o TURN
 
-Por padrão o Nero usa o STUN público do Google, o que funciona na maioria das redes. Quando os participantes estão atrás de NATs restritivos (redes corporativas, 4G/CGNAT), a conexão P2P pode falhar — nesses casos configure um servidor **TURN** (como o [coturn](https://github.com/coturn/coturn)) pelas variáveis acima.
+Por padrão o NerOn usa os STUN públicos do Google (`stun.l.google.com` e `stun1.l.google.com`), o que funciona na maioria das redes. Quando os participantes estão atrás de NATs restritivos (redes corporativas, 4G/CGNAT), a conexão P2P pode falhar — nesses casos configure um servidor **TURN** (como o [coturn](https://github.com/coturn/coturn)) pelas variáveis acima.
 
 ## Estrutura do projeto
 
